@@ -1,4 +1,9 @@
 import Image from "next/image";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: { absolute: "Today · CampusFlow" },
+};
 
 /**
  * Starter placeholder. This is NOT the CampusFlow dashboard.
@@ -6,7 +11,7 @@ import Image from "next/image";
  */
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-6 px-6 py-16">
+    <>
       <Image
         src="/assets/logos/campusflow-logo.svg"
         alt="CampusFlow"
@@ -31,6 +36,6 @@ export default function Home() {
         CampusFlow. Open <code className="font-mono text-sm">prompts/BUILD_PROMPTS.md</code>{" "}
         and work through the steps in order.
       </p>
-    </main>
+    </>
   );
 }
