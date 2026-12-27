@@ -23,8 +23,8 @@ export default function Home() {
         priority
         className="hidden h-10 w-auto self-start dark:block"
       />
-      <h1 className="font-display text-3xl font-semibold tracking-tight">
-        The workshop starts here.
+      <h1 className="font-display text-4xl font-semibold">
+        CampusFlow
       </h1>
       <p className="max-w-prose text-muted-foreground">
         This repository holds the tools, research and assets you need to build
