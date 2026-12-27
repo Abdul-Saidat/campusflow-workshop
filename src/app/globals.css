@@ -9,15 +9,23 @@
  * extend these tokens instead.
  */
 :root {
-  --cf-ink: #172340; /* brand ink (logo tile, primary text) */
-  --cf-highlight: #f7c548; /* highlighter accent (logo check) — decorative, not for text */
-  --cf-background: #f6f7fb;
+  --cf-ink: #1f2430; /* brand ink (logo tile, primary text) */
+  --cf-highlight: #f2a93b; /* highlighter accent (logo check) — decorative, not for text */
+  --cf-background: #faf7f2;
   --cf-surface: #ffffff;
-  --cf-surface-muted: #eef1f7;
-  --cf-border: #d5dae6;
-  --cf-foreground: #172340;
-  --cf-muted-foreground: #5b6478;
-  --cf-focus: #2f5bea;
+  --cf-surface-muted: #f2ede4;
+  --cf-border: #e3dccf;
+  --cf-border-strong: #857d6e;
+  --cf-foreground: #1f2430;
+  --cf-muted-foreground: #565c6b;
+  --cf-primary: #14564a;
+  --cf-primary-hover: #0f443a;
+  --cf-primary-foreground: #ffffff;
+  --cf-focus: #1c6fb8;
+  --cf-danger: #b3261e;
+  --cf-danger-soft: #fcebe8;
+  --cf-warning: #8a5200;
+  --cf-success: #1f7040;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -39,9 +47,17 @@
   --color-surface: var(--cf-surface);
   --color-surface-muted: var(--cf-surface-muted);
   --color-border: var(--cf-border);
+  --color-border-strong: var(--cf-border-strong);
   --color-foreground: var(--cf-foreground);
   --color-muted-foreground: var(--cf-muted-foreground);
+  --color-primary: var(--cf-primary);
+  --color-primary-hover: var(--cf-primary-hover);
+  --color-primary-foreground: var(--cf-primary-foreground);
   --color-focus: var(--cf-focus);
+  --color-danger: var(--cf-danger);
+  --color-danger-soft: var(--cf-danger-soft);
+  --color-warning: var(--cf-warning);
+  --color-success: var(--cf-success);
   --font-sans: var(--font-figtree);
   --font-display: var(--font-bricolage);
 }
