@@ -30,13 +30,22 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --cf-background: #0e1526;
-    --cf-surface: #151e33;
-    --cf-surface-muted: #1c2740;
-    --cf-border: #2a3754;
-    --cf-foreground: #eef1f7;
-    --cf-muted-foreground: #a3adc2;
-    --cf-focus: #8aa6ff;
+    --cf-background: #141821;
+    --cf-surface: #1d2230;
+    --cf-surface-muted: #262c3d;
+    --cf-border: #333a4e;
+    --cf-border-strong: #858da3;
+    --cf-foreground: #f1eee8;
+    --cf-muted-foreground: #b4b8c4;
+    --cf-primary: #6fcfb8;
+    --cf-primary-hover: #8fdcc9;
+    --cf-primary-foreground: #0e1a17;
+    --cf-highlight: #f5b85a;
+    --cf-focus: #8ab8ff;
+    --cf-danger: #ff9a91;
+    --cf-danger-soft: #3d1d1c;
+    --cf-warning: #ffb86b;
+    --cf-success: #7fd6a0;
   }
 }
 
