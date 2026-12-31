@@ -7,6 +7,7 @@ import { formatDue } from "@/lib/dates";
 import { sampleCourses } from "@/lib/sample-data";
 import { subtaskProgress } from "@/lib/tasks";
 import type { Task } from "@/types";
+import { cn } from "@/lib/utils";
 import { useTaskDetails } from "@/components/task-details/task-details-provider";
 
 type TaskDetailsContentProps = {
@@ -137,11 +138,20 @@ export function TaskDetailsPanel() {
     snapshot.status === "ready"
       ? snapshot.tasks.find((item) => item.id === selectedTaskId)
       : undefined;
+  const isSelected =
+    Boolean(selectedTaskId && task && snapshot.status === "ready");
 
   useEffect(() => {
     const dialog = dialogRef.current;
 
-    if (!selectedTaskId || !task || !dialog) {
+    if (!dialog) {
+      return;
+    }
+
+    if (!isSelected) {
+      if (dialog.open) {
+        dialog.close();
+      }
       return;
     }
 
@@ -169,47 +179,54 @@ export function TaskDetailsPanel() {
         dialog.close();
       }
     };
-  }, [selectedTaskId, task]);
-
-  if (!selectedTaskId || !task || snapshot.status !== "ready") {
-    return null;
-  }
-
-  const contentProps = {
-    task,
-    now: snapshot.now,
-    onClose: closeTask,
-  };
+  }, [isSelected, selectedTaskId, task]);
 
   return (
     <>
       <aside
         id="task-details-panel"
-        aria-labelledby={desktopTitleId}
-        className="fixed inset-y-0 right-0 z-40 hidden w-[26.25rem] flex-col overflow-y-auto border-l border-border bg-surface p-6 text-foreground shadow-overlay lg:flex"
+        aria-labelledby={isSelected ? desktopTitleId : undefined}
+        className={cn(
+          "fixed inset-y-0 right-0 z-40 hidden w-[26.25rem] flex-col overflow-y-auto border-l border-border bg-surface p-6 text-foreground shadow-overlay",
+          isSelected && "lg:flex",
+        )}
       >
-        <TaskDetailsContent
-          {...contentProps}
-          titleId={desktopTitleId}
-          headingRef={desktopHeadingRef}
-        />
+        {isSelected && task && snapshot.status === "ready" ? (
+          <TaskDetailsContent
+            task={task}
+            now={snapshot.now}
+            onClose={closeTask}
+            titleId={desktopTitleId}
+            headingRef={desktopHeadingRef}
+          />
+        ) : null}
       </aside>
       <dialog
         id="task-details-dialog"
         ref={dialogRef}
-        aria-labelledby={mobileTitleId}
+        aria-labelledby={isSelected ? mobileTitleId : undefined}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closeTask();
+          }
+        }}
         onCancel={(event) => {
           event.preventDefault();
           closeTask();
         }}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto border-0 bg-surface p-0 text-foreground lg:hidden"
+        className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto border-0 bg-surface p-0 text-foreground lg:hidden"
       >
         <div className="min-h-full p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-          <TaskDetailsContent
-            {...contentProps}
-            titleId={mobileTitleId}
-            headingRef={mobileHeadingRef}
-          />
+          {isSelected && task && snapshot.status === "ready" ? (
+            <TaskDetailsContent
+              task={task}
+              now={snapshot.now}
+              onClose={closeTask}
+              titleId={mobileTitleId}
+              headingRef={mobileHeadingRef}
+            />
+          ) : null}
         </div>
       </dialog>
     </>
