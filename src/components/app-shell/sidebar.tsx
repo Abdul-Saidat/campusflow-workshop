@@ -21,6 +21,13 @@ import {
 import { PlusIcon } from "@heroicons/react/20/solid";
 import { cn } from "@/lib/utils";
 
+const settingsLink = {
+  href: "/settings",
+  label: "Settings",
+  icon: Cog6ToothIcon,
+  activeIcon: Cog6ToothSolidIcon,
+};
+
 type NavigationIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
 const primaryLinks: {
@@ -54,13 +61,6 @@ const primaryLinks: {
     activeIcon: AcademicCapSolidIcon,
   },
 ];
-
-const settingsLink = {
-  href: "/settings",
-  label: "Settings",
-  icon: Cog6ToothIcon,
-  activeIcon: Cog6ToothSolidIcon,
-};
 
 function SidebarLink({
   href,
@@ -146,5 +146,84 @@ export function Sidebar() {
         />
       </nav>
     </aside>
+  );
+}
+
+export function MobileTopBar() {
+  const pathname = usePathname();
+  const SettingsIcon =
+    pathname === settingsLink.href
+      ? settingsLink.activeIcon
+      : settingsLink.icon;
+
+  return (
+    <header className="flex h-14 items-center justify-between border-b border-border bg-surface px-4 md:hidden">
+      <Link href="/" aria-label="CampusFlow home" className="flex size-11 items-center">
+        <Image
+          src="/assets/logos/campusflow-mark.svg"
+          alt=""
+          width={32}
+          height={32}
+          priority
+          className="size-8"
+        />
+      </Link>
+      <Link
+        href={settingsLink.href}
+        aria-label={settingsLink.label}
+        aria-current={pathname === settingsLink.href ? "page" : undefined}
+        className="flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      >
+        <SettingsIcon aria-hidden="true" className="size-6" />
+      </Link>
+    </header>
+  );
+}
+
+export function MobileBottomNavigation() {
+  const pathname = usePathname();
+
+  return (
+    <nav
+      aria-label="Main navigation"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:hidden"
+    >
+      <ul className="flex items-center justify-around gap-1">
+        {primaryLinks.map(({ href, label, icon: Icon, activeIcon: ActiveIcon }) => {
+          const active = pathname === href;
+          const CurrentIcon = active ? ActiveIcon : Icon;
+
+          return (
+            <li key={href} className="min-w-0 flex-1">
+              <Link
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg text-sm font-medium leading-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+                  active
+                    ? "bg-surface-muted text-foreground"
+                    : "text-muted-foreground hover:bg-surface-muted hover:text-foreground",
+                )}
+              >
+                <CurrentIcon aria-hidden="true" className="size-5 shrink-0" />
+                <span>{label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+export function MobileAddTaskButton() {
+  return (
+    <button
+      type="button"
+      aria-label="Add task"
+      className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:hidden"
+    >
+      <PlusIcon aria-hidden="true" className="size-6" />
+    </button>
   );
 }

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import { AppShell } from "@/components/app-shell/app-shell";
 import "./globals.css";
@@ -20,6 +20,10 @@ export const metadata: Metadata = {
     default: "CampusFlow",
   },
   description: "A calm task and schedule companion for students.",
+};
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
