@@ -5,6 +5,7 @@ import { XMarkIcon } from "@heroicons/react/24/outline";
 import { useTasks } from "@/hooks/use-tasks";
 import { formatDue } from "@/lib/dates";
 import { sampleCourses } from "@/lib/sample-data";
+import { setTaskDone } from "@/lib/task-store";
 import { subtaskProgress } from "@/lib/tasks";
 import type { Task } from "@/types";
 import { cn } from "@/lib/utils";
@@ -25,6 +26,7 @@ function TaskDetailsContent({
   headingRef,
   onClose,
 }: TaskDetailsContentProps) {
+  const { announceTaskChange } = useTaskDetails();
   const notesHeadingId = useId();
   const subtasksHeadingId = useId();
   const course = sampleCourses.find(
@@ -79,6 +81,19 @@ function TaskDetailsContent({
         <dt className="text-muted-foreground">Priority</dt>
         <dd className="font-medium">{priority}</dd>
       </dl>
+
+      <button
+        type="button"
+        onClick={() => {
+          const done = task.completedAt === null;
+          if (setTaskDone(task.id, done)) {
+            announceTaskChange(done);
+          }
+        }}
+        className="mt-5 inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      >
+        {task.completedAt === null ? "Mark complete" : "Reopen"}
+      </button>
 
       <section aria-labelledby={notesHeadingId} className="mt-6 space-y-2">
         <h3 id={notesHeadingId} className="font-semibold">

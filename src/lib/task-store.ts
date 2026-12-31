@@ -11,6 +11,12 @@ let snapshot: TaskStoreSnapshot = SERVER_SNAPSHOT;
 let initialized = false;
 const listeners = new Set<() => void>();
 
+function notifyListeners(): void {
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
 function initializeInBrowser(): void {
   if (initialized || typeof window === "undefined") {
     return;
@@ -24,9 +30,7 @@ function initializeInBrowser(): void {
   };
   initialized = true;
 
-  for (const listener of listeners) {
-    listener();
-  }
+  notifyListeners();
 }
 
 export function subscribe(listener: () => void): () => void {
@@ -44,4 +48,33 @@ export function getSnapshot(): TaskStoreSnapshot {
 
 export function getServerSnapshot(): TaskStoreSnapshot {
   return SERVER_SNAPSHOT;
+}
+
+export function setTaskDone(id: string, done: boolean): boolean {
+  if (snapshot.status !== "ready") {
+    throw new Error("Cannot update tasks before the task store is ready.");
+  }
+
+  const task = snapshot.tasks.find((item) => item.id === id);
+
+  if (!task) {
+    throw new Error(`Cannot update missing task "${id}".`);
+  }
+
+  if ((task.completedAt !== null) === done) {
+    return false;
+  }
+
+  const now = new Date();
+  const completedAt = done ? now.toISOString() : null;
+
+  snapshot = {
+    ...snapshot,
+    now,
+    tasks: snapshot.tasks.map((item) =>
+      item.id === id ? { ...item, completedAt } : item,
+    ),
+  };
+  notifyListeners();
+  return true;
 }

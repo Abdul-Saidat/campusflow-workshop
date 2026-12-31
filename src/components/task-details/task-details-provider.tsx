@@ -16,10 +16,24 @@ import { cn } from "@/lib/utils";
 type TaskDetailsContextValue = {
   selectedTaskId: string | null;
   openTask: (taskId: string, trigger: HTMLButtonElement) => void;
+  focusTaskRow: (taskId: string) => void;
   closeTask: () => void;
+  announceTaskChange: (done: boolean) => void;
 };
 
 const TaskDetailsContext = createContext<TaskDetailsContextValue | null>(null);
+
+function focusTaskRowById(taskId: string): void {
+  const trigger = Array.from(
+    document.querySelectorAll<HTMLButtonElement>("[data-task-row-trigger]"),
+  ).find((item) => item.dataset.taskRowTrigger === taskId);
+
+  if (trigger && trigger.getClientRects().length > 0) {
+    trigger.focus();
+  } else {
+    document.getElementById("main")?.focus();
+  }
+}
 
 export function useTaskDetails() {
   const context = useContext(TaskDetailsContext);
@@ -34,8 +48,10 @@ export function useTaskDetails() {
 export function TaskDetailsProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState("");
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const previousPathnameRef = useRef(pathname);
+  const announcementTimerRef = useRef<number | null>(null);
 
   const openTask = useCallback(
     (taskId: string, trigger: HTMLButtonElement) => {
@@ -45,11 +61,35 @@ export function TaskDetailsProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const focusTaskRow = useCallback((taskId: string) => {
+    focusTaskRowById(taskId);
+  }, []);
+
   const closeTask = useCallback(() => {
     const trigger = triggerRef.current;
+    const taskId = trigger?.dataset.taskRowTrigger;
     triggerRef.current = null;
     setSelectedTaskId(null);
-    trigger?.focus();
+
+    window.requestAnimationFrame(() => {
+      if (taskId) {
+        focusTaskRowById(taskId);
+      } else {
+        document.getElementById("main")?.focus();
+      }
+    });
+  }, []);
+
+  const announceTaskChange = useCallback((done: boolean) => {
+    if (announcementTimerRef.current !== null) {
+      window.clearTimeout(announcementTimerRef.current);
+    }
+
+    setAnnouncement("");
+    announcementTimerRef.current = window.setTimeout(() => {
+      setAnnouncement(done ? "Task completed" : "Task reopened");
+      announcementTimerRef.current = null;
+    }, 50);
   }, []);
 
   useEffect(() => {
@@ -81,14 +121,32 @@ export function TaskDetailsProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selectedTaskId, closeTask]);
 
+  useEffect(
+    () => () => {
+      if (announcementTimerRef.current !== null) {
+        window.clearTimeout(announcementTimerRef.current);
+      }
+    },
+    [],
+  );
+
   const value = useMemo(
-    () => ({ selectedTaskId, openTask, closeTask }),
-    [selectedTaskId, openTask, closeTask],
+    () => ({
+      selectedTaskId,
+      openTask,
+      focusTaskRow,
+      closeTask,
+      announceTaskChange,
+    }),
+    [selectedTaskId, openTask, focusTaskRow, closeTask, announceTaskChange],
   );
 
   return (
     <TaskDetailsContext.Provider value={value}>
       {children}
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </p>
     </TaskDetailsContext.Provider>
   );
 }
