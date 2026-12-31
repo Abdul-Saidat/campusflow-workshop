@@ -130,6 +130,14 @@ function addHours(date: Date, hours: number): string {
   return new Date(date.getTime() + hours * 60 * 60 * 1000).toISOString();
 }
 
+function addHoursToday(date: Date, hours: number): string {
+  const due = new Date(date.getTime() + hours * 60 * 60 * 1000);
+  const endOfDay = new Date(date.getTime());
+  endOfDay.setHours(23, 59, 59, 999);
+
+  return new Date(Math.min(due.getTime(), endOfDay.getTime())).toISOString();
+}
+
 function atTimeOnDay(date: Date, daysFromNow: number, hour: number): string {
   const result = new Date(date.getTime());
   result.setDate(result.getDate() + daysFromNow);
@@ -166,7 +174,7 @@ export function createSampleTasks(now: Date): Task[] {
       id: "task-gst-reading",
       title: "Read the passage for communication skills",
       courseId: "gst-101",
-      due: addHours(now, 2),
+      due: addHoursToday(now, 2),
       priority: "low",
       notes: "Note the main argument and unfamiliar vocabulary.",
       subtasks: [],
@@ -176,7 +184,7 @@ export function createSampleTasks(now: Date): Task[] {
       id: "task-chm-equations",
       title: "Balance the introductory chemistry equations",
       courseId: "chm-101",
-      due: addHours(now, 4),
+      due: addHoursToday(now, 4),
       priority: "medium",
       notes: "Complete questions 1–8 from the tutorial sheet.",
       subtasks: [

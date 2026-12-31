@@ -14,6 +14,12 @@ const shortDateFormatter = new Intl.DateTimeFormat("en-GB", {
   month: "short",
 });
 
+const dayHeadingFormatter = new Intl.DateTimeFormat("en-GB", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+});
+
 const weekdayFormatter = new Intl.DateTimeFormat("en-GB", {
   weekday: "short",
 });
@@ -40,6 +46,14 @@ export function formatTime(date: Date): string {
 
 export function formatLongDate(date: Date): string {
   return longDateFormatter
+    .formatToParts(date)
+    .filter((part) => ["weekday", "day", "month"].includes(part.type))
+    .map((part) => part.value)
+    .join(" ");
+}
+
+export function formatDayHeading(date: Date): string {
+  return dayHeadingFormatter
     .formatToParts(date)
     .filter((part) => ["weekday", "day", "month"].includes(part.type))
     .map((part) => part.value)

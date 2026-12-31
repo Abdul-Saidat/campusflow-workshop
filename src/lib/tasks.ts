@@ -56,6 +56,28 @@ export function groupTasks(tasks: Task[], now: Date): TaskGroups {
   };
 }
 
+export function groupTasksByDay(
+  tasks: Task[],
+): { date: Date; tasks: Task[] }[] {
+  const days = new Map<number, { date: Date; tasks: Task[] }>();
+
+  for (const task of tasks) {
+    const date = startOfDay(new Date(task.due));
+    const timestamp = date.getTime();
+    const day = days.get(timestamp);
+
+    if (day) {
+      day.tasks.push(task);
+    } else {
+      days.set(timestamp, { date, tasks: [task] });
+    }
+  }
+
+  return [...days.values()].sort(
+    (first, second) => first.date.getTime() - second.date.getTime(),
+  );
+}
+
 export function subtaskProgress(task: Task): string | null {
   if (task.subtasks.length === 0) {
     return null;
