@@ -11,17 +11,24 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
+import { deleteTask } from "@/lib/task-store";
 import { cn } from "@/lib/utils";
 
 type TaskDetailsContextValue = {
   selectedTaskId: string | null;
   openTask: (taskId: string, trigger: HTMLButtonElement) => void;
   isAddTaskOpen: boolean;
+  editingTaskId: string | null;
   openAddTask: (trigger: HTMLButtonElement) => void;
+  openEditTask: (taskId: string, trigger: HTMLButtonElement) => void;
   closeAddTask: () => void;
   openCreatedTask: (taskId: string) => void;
   focusTaskRow: (taskId: string) => void;
   closeTask: () => void;
+  deletingTaskId: string | null;
+  openDeleteConfirmation: (taskId: string) => void;
+  closeDeleteConfirmation: () => void;
+  confirmTaskDeletion: () => void;
   announceTaskChange: (done: boolean) => void;
 };
 
@@ -53,6 +60,8 @@ export function TaskDetailsProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  const [deletingTaskId, setDeletingTaskId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const addTaskTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -69,12 +78,23 @@ export function TaskDetailsProvider({ children }: { children: ReactNode }) {
 
   const openAddTask = useCallback((trigger: HTMLButtonElement) => {
     addTaskTriggerRef.current = trigger;
+    setEditingTaskId(null);
     setIsAddTaskOpen(true);
   }, []);
+
+  const openEditTask = useCallback(
+    (taskId: string, trigger: HTMLButtonElement) => {
+      addTaskTriggerRef.current = trigger;
+      setEditingTaskId(taskId);
+      setIsAddTaskOpen(true);
+    },
+    [],
+  );
 
   const closeAddTask = useCallback(() => {
     const trigger = addTaskTriggerRef.current;
     addTaskTriggerRef.current = null;
+    setEditingTaskId(null);
     setIsAddTaskOpen(false);
 
     window.requestAnimationFrame(() => {
@@ -89,6 +109,7 @@ export function TaskDetailsProvider({ children }: { children: ReactNode }) {
   const openCreatedTask = useCallback((taskId: string) => {
     triggerRef.current = addTaskTriggerRef.current;
     addTaskTriggerRef.current = null;
+    setEditingTaskId(null);
     setIsAddTaskOpen(false);
     setSelectedTaskId(taskId);
   }, []);
@@ -114,17 +135,55 @@ export function TaskDetailsProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const announceTaskChange = useCallback((done: boolean) => {
+  const announce = useCallback((message: string) => {
     if (announcementTimerRef.current !== null) {
       window.clearTimeout(announcementTimerRef.current);
     }
 
     setAnnouncement("");
     announcementTimerRef.current = window.setTimeout(() => {
-      setAnnouncement(done ? "Task completed" : "Task reopened");
+      setAnnouncement(message);
       announcementTimerRef.current = null;
     }, 50);
   }, []);
+
+  const announceTaskChange = useCallback(
+    (done: boolean) => announce(done ? "Task completed" : "Task reopened"),
+    [announce],
+  );
+
+  const openDeleteConfirmation = useCallback((taskId: string) => {
+    setDeletingTaskId(taskId);
+  }, []);
+
+  const closeDeleteConfirmation = useCallback(() => {
+    setDeletingTaskId(null);
+  }, []);
+
+  const confirmTaskDeletion = useCallback(() => {
+    if (!deletingTaskId) {
+      throw new Error("Cannot confirm deletion without a selected task.");
+    }
+
+    deleteTask(deletingTaskId);
+    setDeletingTaskId(null);
+    setSelectedTaskId(null);
+    triggerRef.current = null;
+    addTaskTriggerRef.current = null;
+    setEditingTaskId(null);
+    setIsAddTaskOpen(false);
+    announce("Task deleted");
+
+    window.requestAnimationFrame(() => {
+      const heading = document.querySelector<HTMLElement>("#main h1");
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus();
+      } else {
+        document.getElementById("main")?.focus();
+      }
+    });
+  }, [announce, deletingTaskId]);
 
   useEffect(() => {
     if (previousPathnameRef.current === pathname) {
@@ -134,6 +193,8 @@ export function TaskDetailsProvider({ children }: { children: ReactNode }) {
     previousPathnameRef.current = pathname;
     triggerRef.current = null;
     addTaskTriggerRef.current = null;
+    setEditingTaskId(null);
+    setDeletingTaskId(null);
     setIsAddTaskOpen(false);
     setSelectedTaskId(null);
   }, [pathname]);
@@ -171,22 +232,34 @@ export function TaskDetailsProvider({ children }: { children: ReactNode }) {
       selectedTaskId,
       openTask,
       isAddTaskOpen,
+      editingTaskId,
       openAddTask,
+      openEditTask,
       closeAddTask,
       openCreatedTask,
       focusTaskRow,
       closeTask,
+      deletingTaskId,
+      openDeleteConfirmation,
+      closeDeleteConfirmation,
+      confirmTaskDeletion,
       announceTaskChange,
     }),
     [
       selectedTaskId,
       openTask,
       isAddTaskOpen,
+      editingTaskId,
       openAddTask,
+      openEditTask,
       closeAddTask,
       openCreatedTask,
       focusTaskRow,
       closeTask,
+      deletingTaskId,
+      openDeleteConfirmation,
+      closeDeleteConfirmation,
+      confirmTaskDeletion,
       announceTaskChange,
     ],
   );

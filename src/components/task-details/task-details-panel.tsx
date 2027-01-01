@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, type Ref } from "react";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import {
+  PencilSquareIcon,
+  TrashIcon,
+  XMarkIcon,
+} from "@heroicons/react/24/outline";
 import { useTasks } from "@/hooks/use-tasks";
 import { formatDue } from "@/lib/dates";
 import { sampleCourses } from "@/lib/sample-data";
@@ -26,7 +30,11 @@ function TaskDetailsContent({
   headingRef,
   onClose,
 }: TaskDetailsContentProps) {
-  const { announceTaskChange } = useTaskDetails();
+  const {
+    announceTaskChange,
+    openEditTask,
+    openDeleteConfirmation,
+  } = useTaskDetails();
   const notesHeadingId = useId();
   const subtasksHeadingId = useId();
   const course = sampleCourses.find(
@@ -82,18 +90,36 @@ function TaskDetailsContent({
         <dd className="font-medium">{priority}</dd>
       </dl>
 
-      <button
-        type="button"
-        onClick={() => {
-          const done = task.completedAt === null;
-          if (setTaskDone(task.id, done)) {
-            announceTaskChange(done);
-          }
-        }}
-        className="mt-5 inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-      >
-        {task.completedAt === null ? "Mark complete" : "Reopen"}
-      </button>
+      <div className="mt-5 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            const done = task.completedAt === null;
+            if (setTaskDone(task.id, done)) {
+              announceTaskChange(done);
+            }
+          }}
+          className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          {task.completedAt === null ? "Mark complete" : "Reopen"}
+        </button>
+        <button
+          type="button"
+          onClick={(event) => openEditTask(task.id, event.currentTarget)}
+          className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border border-l-4 border-l-highlight bg-surface px-3 py-2 font-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          <PencilSquareIcon aria-hidden="true" className="size-5" />
+          Edit
+        </button>
+        <button
+          type="button"
+          onClick={() => openDeleteConfirmation(task.id)}
+          className="inline-flex min-h-11 items-center gap-2 rounded-md border border-danger/30 px-3 py-2 font-medium text-danger hover:bg-danger-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          <TrashIcon aria-hidden="true" className="size-5" />
+          Delete
+        </button>
+      </div>
 
       <section aria-labelledby={notesHeadingId} className="mt-6 space-y-2">
         <h3 id={notesHeadingId} className="font-semibold">

@@ -31,6 +31,8 @@ export type NewTaskInput = Pick<
   "title" | "courseId" | "due" | "priority" | "notes"
 >;
 
+export type UpdateTaskInput = NewTaskInput;
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -261,4 +263,61 @@ export function addTask(input: NewTaskInput): Task {
 
   notifyListeners();
   return task;
+}
+
+export function updateTask(id: string, input: UpdateTaskInput): Task {
+  if (snapshot.status !== "ready") {
+    throw new Error("Cannot update tasks before the task store is ready.");
+  }
+
+  const task = snapshot.tasks.find((item) => item.id === id);
+
+  if (!task) {
+    throw new Error(`Cannot update missing task "${id}".`);
+  }
+
+  const updatedTask = { ...task, ...input };
+  const tasks = snapshot.tasks.map((item) =>
+    item.id === id ? updatedTask : item,
+  );
+  snapshot = {
+    ...snapshot,
+    tasks,
+    now: new Date(),
+    persistenceNotice: null,
+  };
+
+  if (!persistTasks(tasks)) {
+    snapshot = { ...snapshot, persistenceNotice: "unavailable" };
+  }
+
+  notifyListeners();
+  return updatedTask;
+}
+
+export function deleteTask(id: string): void {
+  if (snapshot.status !== "ready") {
+    throw new Error("Cannot delete tasks before the task store is ready.");
+  }
+
+  if (!snapshot.tasks.some((item) => item.id === id)) {
+    throw new Error(`Cannot delete missing task "${id}".`);
+  }
+
+  const tasks = snapshot.tasks.filter((item) => item.id !== id);
+  snapshot = {
+    ...snapshot,
+    tasks,
+    now: new Date(),
+    persistenceNotice: null,
+    keptInPlaceTaskIds: snapshot.keptInPlaceTaskIds.filter(
+      (taskId) => taskId !== id,
+    ),
+  };
+
+  if (!persistTasks(tasks)) {
+    snapshot = { ...snapshot, persistenceNotice: "unavailable" };
+  }
+
+  notifyListeners();
 }
