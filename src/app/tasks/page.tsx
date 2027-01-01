@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TasksPageView } from "@/components/tasks/tasks-page-view";
 
 export const metadata: Metadata = {
   title: "Tasks",
@@ -11,6 +12,7 @@ export default function TasksPage() {
       <p className="max-w-prose text-muted-foreground">
         Take your next steps one at a time and build steady progress.
       </p>
+      <TasksPageView />
     </>
   );
 }

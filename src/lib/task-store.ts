@@ -321,3 +321,91 @@ export function deleteTask(id: string): void {
 
   notifyListeners();
 }
+
+function updateTaskSubtasks(
+  taskId: string,
+  update: (task: Task) => Task["subtasks"] | null,
+): boolean {
+  if (snapshot.status !== "ready") {
+    throw new Error("Cannot update subtasks before the task store is ready.");
+  }
+
+  const task = snapshot.tasks.find((item) => item.id === taskId);
+
+  if (!task) {
+    throw new Error(`Cannot update subtasks for missing task "${taskId}".`);
+  }
+
+  const subtasks = update(task);
+
+  if (subtasks === null) {
+    return false;
+  }
+
+  const updatedTask = { ...task, subtasks };
+  const tasks = snapshot.tasks.map((item) =>
+    item.id === taskId ? updatedTask : item,
+  );
+  snapshot = {
+    ...snapshot,
+    tasks,
+    now: new Date(),
+    persistenceNotice: null,
+  };
+
+  if (!persistTasks(tasks)) {
+    snapshot = { ...snapshot, persistenceNotice: "unavailable" };
+  }
+
+  notifyListeners();
+  return true;
+}
+
+export function addSubtask(taskId: string, title: string): Task["subtasks"][number] {
+  const normalizedTitle = title.trim();
+
+  if (!normalizedTitle) {
+    throw new Error("Subtask title cannot be empty.");
+  }
+
+  const subtask = {
+    id: crypto.randomUUID(),
+    title: normalizedTitle,
+    done: false,
+  };
+
+  updateTaskSubtasks(taskId, (task) => [...task.subtasks, subtask]);
+  return subtask;
+}
+
+export function setSubtaskDone(
+  taskId: string,
+  subtaskId: string,
+  done: boolean,
+): boolean {
+  return updateTaskSubtasks(taskId, (task) => {
+    const subtask = task.subtasks.find((item) => item.id === subtaskId);
+
+    if (!subtask) {
+      throw new Error(`Cannot update missing subtask "${subtaskId}".`);
+    }
+
+    if (subtask.done === done) {
+      return null;
+    }
+
+    return task.subtasks.map((item) =>
+      item.id === subtaskId ? { ...item, done } : item,
+    );
+  });
+}
+
+export function deleteSubtask(taskId: string, subtaskId: string): void {
+  updateTaskSubtasks(taskId, (task) => {
+    if (!task.subtasks.some((item) => item.id === subtaskId)) {
+      throw new Error(`Cannot delete missing subtask "${subtaskId}".`);
+    }
+
+    return task.subtasks.filter((item) => item.id !== subtaskId);
+  });
+}
