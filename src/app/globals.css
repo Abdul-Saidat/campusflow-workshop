@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, [data-theme="system"][data-theme-mode="dark"], [data-theme="system"][data-theme-mode="dark"] *));
+
 /*
  * CampusFlow — PROVISIONAL theme tokens.
  *
@@ -36,33 +38,38 @@
   --cf-course-8: #4d7c0f;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --cf-background: #141821;
-    --cf-surface: #1d2230;
-    --cf-surface-muted: #262c3d;
-    --cf-border: #333a4e;
-    --cf-border-strong: #858da3;
-    --cf-foreground: #f1eee8;
-    --cf-muted-foreground: #b4b8c4;
-    --cf-primary: #6fcfb8;
-    --cf-primary-hover: #8fdcc9;
-    --cf-primary-foreground: #0e1a17;
-    --cf-highlight: #f5b85a;
-    --cf-focus: #8ab8ff;
-    --cf-danger: #ff9a91;
-    --cf-danger-soft: #3d1d1c;
-    --cf-warning: #ffb86b;
-    --cf-success: #7fd6a0;
-    --cf-course-1: #7fa8ff;
-    --cf-course-2: #ff9c66;
-    --cf-course-3: #4fd1ae;
-    --cf-course-4: #c39bff;
-    --cf-course-5: #ff7fae;
-    --cf-course-6: #e8b44a;
-    --cf-course-7: #5bc8e0;
-    --cf-course-8: #a6d45b;
-  }
+:root[data-theme="light"],
+:root[data-theme="system"][data-theme-mode="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"],
+:root[data-theme="system"][data-theme-mode="dark"] {
+  color-scheme: dark;
+  --cf-background: #141821;
+  --cf-surface: #1d2230;
+  --cf-surface-muted: #262c3d;
+  --cf-border: #333a4e;
+  --cf-border-strong: #858da3;
+  --cf-foreground: #f1eee8;
+  --cf-muted-foreground: #b4b8c4;
+  --cf-primary: #6fcfb8;
+  --cf-primary-hover: #8fdcc9;
+  --cf-primary-foreground: #0e1a17;
+  --cf-highlight: #f5b85a;
+  --cf-focus: #8ab8ff;
+  --cf-danger: #ff9a91;
+  --cf-danger-soft: #3d1d1c;
+  --cf-warning: #ffb86b;
+  --cf-success: #7fd6a0;
+  --cf-course-1: #7fa8ff;
+  --cf-course-2: #ff9c66;
+  --cf-course-3: #4fd1ae;
+  --cf-course-4: #c39bff;
+  --cf-course-5: #ff7fae;
+  --cf-course-6: #e8b44a;
+  --cf-course-7: #5bc8e0;
+  --cf-course-8: #a6d45b;
 }
 
 @theme inline {
@@ -157,10 +164,9 @@ h2 {
   outline-offset: 2px;
 }
 
-@media (prefers-color-scheme: dark) {
-  .course-tint {
-    background-color: color-mix(in srgb, var(--course) 22%, var(--cf-surface));
-  }
+:root[data-theme="dark"] .course-tint,
+:root[data-theme="system"][data-theme-mode="dark"] .course-tint {
+  background-color: color-mix(in srgb, var(--course) 22%, var(--cf-surface));
 }
 
 @media (prefers-reduced-motion: reduce) {

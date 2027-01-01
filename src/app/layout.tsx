@@ -1,7 +1,29 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import { AppShell } from "@/components/app-shell/app-shell";
+import { ThemeProvider } from "@/components/app-shell/theme-provider";
+import { THEME_STORAGE_KEY } from "@/lib/theme-config";
 import "./globals.css";
+
+const themeBootstrapScript = `(() => {
+  const key = ${JSON.stringify(THEME_STORAGE_KEY)};
+  const saved = window.localStorage.getItem(key);
+  const preference =
+    saved === "light" || saved === "dark" || saved === "system"
+      ? saved
+      : "system";
+  const systemPrefersDark = window.matchMedia(
+    "(prefers-color-scheme: dark)",
+  ).matches;
+  document.documentElement.dataset.theme = preference;
+  document.documentElement.dataset.themeMode =
+    preference === "system"
+      ? systemPrefersDark
+        ? "dark"
+        : "light"
+      : preference;
+})();`;
 
 // Provisional typography (see docs/DESIGN_GUIDELINES.md → Typography research).
 const figtree = Figtree({
@@ -31,9 +53,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${figtree.variable} ${bricolage.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col font-sans">
-        <AppShell>{children}</AppShell>
+        <Script
+          id="theme-preference-bootstrap"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{ __html: themeBootstrapScript }}
+        />
+        <ThemeProvider>
+          <AppShell>{children}</AppShell>
+        </ThemeProvider>
       </body>
     </html>
   );
