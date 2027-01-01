@@ -20,6 +20,7 @@ import {
 } from "@heroicons/react/24/solid";
 import { PlusIcon } from "@heroicons/react/20/solid";
 import { ThemeMenu } from "@/components/app-shell/theme-menu";
+import { useTaskDetails } from "@/components/task-details/task-details-provider";
 import { cn } from "@/lib/utils";
 
 const settingsLink = {
@@ -99,6 +100,7 @@ function SidebarLink({
 
 export function Sidebar() {
   const pathname = usePathname();
+  const { openAddTask } = useTaskDetails();
 
   return (
     <aside
@@ -127,6 +129,7 @@ export function Sidebar() {
 
       <button
         type="button"
+        onClick={(event) => openAddTask(event.currentTarget)}
         className="mt-8 flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:w-full"
       >
         <PlusIcon aria-hidden="true" className="size-5 shrink-0" />
@@ -240,10 +243,13 @@ export function MobileBottomNavigation() {
 }
 
 export function MobileAddTaskButton() {
+  const { openAddTask } = useTaskDetails();
+
   return (
     <button
       type="button"
       aria-label="Add task"
+      onClick={(event) => openAddTask(event.currentTarget)}
       className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:hidden"
     >
       <PlusIcon aria-hidden="true" className="size-6" />

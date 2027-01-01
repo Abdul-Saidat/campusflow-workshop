@@ -16,6 +16,10 @@ import { cn } from "@/lib/utils";
 type TaskDetailsContextValue = {
   selectedTaskId: string | null;
   openTask: (taskId: string, trigger: HTMLButtonElement) => void;
+  isAddTaskOpen: boolean;
+  openAddTask: (trigger: HTMLButtonElement) => void;
+  closeAddTask: () => void;
+  openCreatedTask: (taskId: string) => void;
   focusTaskRow: (taskId: string) => void;
   closeTask: () => void;
   announceTaskChange: (done: boolean) => void;
@@ -48,8 +52,10 @@ export function useTaskDetails() {
 export function TaskDetailsProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+  const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const addTaskTriggerRef = useRef<HTMLButtonElement | null>(null);
   const previousPathnameRef = useRef(pathname);
   const announcementTimerRef = useRef<number | null>(null);
 
@@ -60,6 +66,32 @@ export function TaskDetailsProvider({ children }: { children: ReactNode }) {
     },
     [],
   );
+
+  const openAddTask = useCallback((trigger: HTMLButtonElement) => {
+    addTaskTriggerRef.current = trigger;
+    setIsAddTaskOpen(true);
+  }, []);
+
+  const closeAddTask = useCallback(() => {
+    const trigger = addTaskTriggerRef.current;
+    addTaskTriggerRef.current = null;
+    setIsAddTaskOpen(false);
+
+    window.requestAnimationFrame(() => {
+      if (trigger && trigger.getClientRects().length > 0) {
+        trigger.focus();
+      } else {
+        document.getElementById("main")?.focus();
+      }
+    });
+  }, []);
+
+  const openCreatedTask = useCallback((taskId: string) => {
+    triggerRef.current = addTaskTriggerRef.current;
+    addTaskTriggerRef.current = null;
+    setIsAddTaskOpen(false);
+    setSelectedTaskId(taskId);
+  }, []);
 
   const focusTaskRow = useCallback((taskId: string) => {
     focusTaskRowById(taskId);
@@ -74,6 +106,8 @@ export function TaskDetailsProvider({ children }: { children: ReactNode }) {
     window.requestAnimationFrame(() => {
       if (taskId) {
         focusTaskRowById(taskId);
+      } else if (trigger && trigger.getClientRects().length > 0) {
+        trigger.focus();
       } else {
         document.getElementById("main")?.focus();
       }
@@ -99,6 +133,8 @@ export function TaskDetailsProvider({ children }: { children: ReactNode }) {
 
     previousPathnameRef.current = pathname;
     triggerRef.current = null;
+    addTaskTriggerRef.current = null;
+    setIsAddTaskOpen(false);
     setSelectedTaskId(null);
   }, [pathname]);
 
@@ -134,11 +170,25 @@ export function TaskDetailsProvider({ children }: { children: ReactNode }) {
     () => ({
       selectedTaskId,
       openTask,
+      isAddTaskOpen,
+      openAddTask,
+      closeAddTask,
+      openCreatedTask,
       focusTaskRow,
       closeTask,
       announceTaskChange,
     }),
-    [selectedTaskId, openTask, focusTaskRow, closeTask, announceTaskChange],
+    [
+      selectedTaskId,
+      openTask,
+      isAddTaskOpen,
+      openAddTask,
+      closeAddTask,
+      openCreatedTask,
+      focusTaskRow,
+      closeTask,
+      announceTaskChange,
+    ],
   );
 
   return (

@@ -10,6 +10,7 @@ export type TaskStoreSnapshot =
       tasks: Task[];
       now: Date;
       persistenceNotice: TaskPersistenceNotice;
+      keptInPlaceTaskIds: string[];
     };
 
 const SERVER_SNAPSHOT: TaskStoreSnapshot = { status: "loading" };
@@ -17,12 +18,18 @@ const STORAGE_KEY = "campusflow:v1";
 
 let snapshot: TaskStoreSnapshot = SERVER_SNAPSHOT;
 let initialized = false;
+let todayTaskPageActive = false;
 const listeners = new Set<() => void>();
 
 type StoredTasks = {
   version: 1;
   tasks: Task[];
 };
+
+export type NewTaskInput = Pick<
+  Task,
+  "title" | "courseId" | "due" | "priority" | "notes"
+>;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -106,6 +113,7 @@ function finishInitialization(
     tasks,
     now,
     persistenceNotice,
+    keptInPlaceTaskIds: [],
   };
   initialized = true;
   notifyListeners();
@@ -170,6 +178,21 @@ export function getServerSnapshot(): TaskStoreSnapshot {
   return SERVER_SNAPSHOT;
 }
 
+export function setTodayTaskPageActive(active: boolean): void {
+  todayTaskPageActive = active;
+
+  if (
+    active ||
+    snapshot.status !== "ready" ||
+    snapshot.keptInPlaceTaskIds.length === 0
+  ) {
+    return;
+  }
+
+  snapshot = { ...snapshot, keptInPlaceTaskIds: [] };
+  notifyListeners();
+}
+
 export function setTaskDone(id: string, done: boolean): boolean {
   if (snapshot.status !== "ready") {
     throw new Error("Cannot update tasks before the task store is ready.");
@@ -187,6 +210,12 @@ export function setTaskDone(id: string, done: boolean): boolean {
 
   const now = new Date();
   const completedAt = done ? now.toISOString() : null;
+  const keptInPlaceTaskIds = snapshot.keptInPlaceTaskIds.filter(
+    (taskId) => taskId !== id,
+  );
+  if (done && todayTaskPageActive) {
+    keptInPlaceTaskIds.push(id);
+  }
 
   snapshot = {
     ...snapshot,
@@ -195,6 +224,7 @@ export function setTaskDone(id: string, done: boolean): boolean {
       item.id === id ? { ...item, completedAt } : item,
     ),
     persistenceNotice: null,
+    keptInPlaceTaskIds,
   };
 
   const persisted = persistTasks(snapshot.tasks);
@@ -204,4 +234,31 @@ export function setTaskDone(id: string, done: boolean): boolean {
 
   notifyListeners();
   return true;
+}
+
+export function addTask(input: NewTaskInput): Task {
+  if (snapshot.status !== "ready") {
+    throw new Error("Cannot add tasks before the task store is ready.");
+  }
+
+  const task: Task = {
+    id: crypto.randomUUID(),
+    ...input,
+    subtasks: [],
+    completedAt: null,
+  };
+  const tasks = [...snapshot.tasks, task];
+  snapshot = {
+    ...snapshot,
+    tasks,
+    now: new Date(),
+    persistenceNotice: null,
+  };
+
+  if (!persistTasks(tasks)) {
+    snapshot = { ...snapshot, persistenceNotice: "unavailable" };
+  }
+
+  notifyListeners();
+  return task;
 }

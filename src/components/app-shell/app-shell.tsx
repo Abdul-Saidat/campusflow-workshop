@@ -6,6 +6,7 @@ import {
   Sidebar,
 } from "@/components/app-shell/sidebar";
 import { TaskPersistenceBanner } from "@/components/app-shell/task-persistence-banner";
+import { AddTaskDialog } from "@/components/tasks/add-task-dialog";
 import { TaskDetailsPanel } from "@/components/task-details/task-details-panel";
 import {
   TaskDetailsMain,
@@ -39,6 +40,7 @@ export function AppShell({ children }: AppShellProps) {
           <MobileAddTaskButton />
         </div>
         <TaskDetailsPanel />
+        <AddTaskDialog />
       </TaskDetailsProvider>
     </>
   );

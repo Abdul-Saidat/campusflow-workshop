@@ -9,6 +9,8 @@ type TaskGroupProps = {
   title: string;
   tasks: Task[];
   now: Date;
+  count?: number;
+  animateCompletionTaskIds?: ReadonlySet<string>;
   headingLevel?: "h2" | "h3";
   icon?: ComponentType<SVGProps<SVGSVGElement>>;
   tone?: "default" | "danger";
@@ -20,6 +22,8 @@ export function TaskGroup({
   title,
   tasks,
   now,
+  count,
+  animateCompletionTaskIds,
   headingLevel = "h2",
   icon: Icon,
   tone = "default",
@@ -30,6 +34,8 @@ export function TaskGroup({
   const contentId = useId();
   const Heading = headingLevel;
   const isEmpty = tasks.length === 0;
+  const taskCount =
+    count ?? tasks.filter((task) => task.completedAt === null).length;
   const [expanded, setExpanded] = useState(!collapsible);
 
   if (isEmpty && !emptyText) {
@@ -39,7 +45,12 @@ export function TaskGroup({
   const taskList = (
     <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
       {tasks.map((task) => (
-        <TaskRow key={task.id} task={task} now={now} />
+        <TaskRow
+          key={task.id}
+          task={task}
+          now={now}
+          animateCompletion={animateCompletionTaskIds?.has(task.id)}
+        />
       ))}
     </ul>
   );
@@ -80,7 +91,7 @@ export function TaskGroup({
               <span className="flex items-baseline gap-2">
                 {title}
                 <span className="text-sm font-normal text-muted-foreground">
-                  ({tasks.length})
+                  ({taskCount})
                 </span>
               </span>
               <ChevronDownIcon
@@ -102,7 +113,7 @@ export function TaskGroup({
           >
             {title}
             <span className="text-sm font-normal text-muted-foreground">
-              ({tasks.length})
+              ({taskCount})
             </span>
           </Heading>
         )}
