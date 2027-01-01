@@ -19,7 +19,8 @@ type TaskDetailsContextValue = {
   openTask: (taskId: string, trigger: HTMLButtonElement) => void;
   isAddTaskOpen: boolean;
   editingTaskId: string | null;
-  openAddTask: (trigger: HTMLButtonElement) => void;
+  initialCourseId: string | null;
+  openAddTask: (trigger: HTMLButtonElement, courseId?: string) => void;
   openEditTask: (taskId: string, trigger: HTMLButtonElement) => void;
   closeAddTask: () => void;
   openCreatedTask: (taskId: string) => void;
@@ -61,6 +62,7 @@ export function TaskDetailsProvider({ children }: { children: ReactNode }) {
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  const [initialCourseId, setInitialCourseId] = useState<string | null>(null);
   const [deletingTaskId, setDeletingTaskId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -76,16 +78,21 @@ export function TaskDetailsProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const openAddTask = useCallback((trigger: HTMLButtonElement) => {
-    addTaskTriggerRef.current = trigger;
-    setEditingTaskId(null);
-    setIsAddTaskOpen(true);
-  }, []);
+  const openAddTask = useCallback(
+    (trigger: HTMLButtonElement, courseId?: string) => {
+      addTaskTriggerRef.current = trigger;
+      setEditingTaskId(null);
+      setInitialCourseId(courseId ?? null);
+      setIsAddTaskOpen(true);
+    },
+    [],
+  );
 
   const openEditTask = useCallback(
     (taskId: string, trigger: HTMLButtonElement) => {
       addTaskTriggerRef.current = trigger;
       setEditingTaskId(taskId);
+      setInitialCourseId(null);
       setIsAddTaskOpen(true);
     },
     [],
@@ -95,6 +102,7 @@ export function TaskDetailsProvider({ children }: { children: ReactNode }) {
     const trigger = addTaskTriggerRef.current;
     addTaskTriggerRef.current = null;
     setEditingTaskId(null);
+    setInitialCourseId(null);
     setIsAddTaskOpen(false);
 
     window.requestAnimationFrame(() => {
@@ -110,6 +118,7 @@ export function TaskDetailsProvider({ children }: { children: ReactNode }) {
     triggerRef.current = addTaskTriggerRef.current;
     addTaskTriggerRef.current = null;
     setEditingTaskId(null);
+    setInitialCourseId(null);
     setIsAddTaskOpen(false);
     setSelectedTaskId(taskId);
   }, []);
@@ -171,6 +180,7 @@ export function TaskDetailsProvider({ children }: { children: ReactNode }) {
     triggerRef.current = null;
     addTaskTriggerRef.current = null;
     setEditingTaskId(null);
+    setInitialCourseId(null);
     setIsAddTaskOpen(false);
     announce("Task deleted");
 
@@ -194,6 +204,7 @@ export function TaskDetailsProvider({ children }: { children: ReactNode }) {
     triggerRef.current = null;
     addTaskTriggerRef.current = null;
     setEditingTaskId(null);
+    setInitialCourseId(null);
     setDeletingTaskId(null);
     setIsAddTaskOpen(false);
     setSelectedTaskId(null);
@@ -233,6 +244,7 @@ export function TaskDetailsProvider({ children }: { children: ReactNode }) {
       openTask,
       isAddTaskOpen,
       editingTaskId,
+      initialCourseId,
       openAddTask,
       openEditTask,
       closeAddTask,
@@ -250,6 +262,7 @@ export function TaskDetailsProvider({ children }: { children: ReactNode }) {
       openTask,
       isAddTaskOpen,
       editingTaskId,
+      initialCourseId,
       openAddTask,
       openEditTask,
       closeAddTask,

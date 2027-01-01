@@ -100,6 +100,7 @@ export function AddTaskDialog() {
   const {
     isAddTaskOpen,
     editingTaskId,
+    initialCourseId,
     closeAddTask,
     openCreatedTask,
   } = useTaskDetails();
@@ -139,14 +140,14 @@ export function AddTaskDialog() {
               priority: editingTask.priority,
               notes: editingTask.notes,
             }
-          : EMPTY_DRAFT,
+          : { ...EMPTY_DRAFT, courseId: initialCourseId ?? "" },
       );
       setErrors({});
       dialog.showModal();
     } else if (!isAddTaskOpen && dialog.open) {
       dialog.close();
     }
-  }, [editingTask, isAddTaskOpen]);
+  }, [editingTask, initialCourseId, isAddTaskOpen]);
 
   const updateField = <Field extends TaskField>(
     field: Field,
