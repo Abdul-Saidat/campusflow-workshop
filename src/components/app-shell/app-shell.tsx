@@ -5,6 +5,7 @@ import {
   MobileTopBar,
   Sidebar,
 } from "@/components/app-shell/sidebar";
+import { TaskPersistenceBanner } from "@/components/app-shell/task-persistence-banner";
 import { TaskDetailsPanel } from "@/components/task-details/task-details-panel";
 import {
   TaskDetailsMain,
@@ -29,7 +30,10 @@ export function AppShell({ children }: AppShellProps) {
           <Sidebar />
           <div className="flex min-w-0 flex-1 flex-col">
             <MobileTopBar />
-            <TaskDetailsMain>{children}</TaskDetailsMain>
+            <TaskDetailsMain>
+              <TaskPersistenceBanner />
+              {children}
+            </TaskDetailsMain>
           </div>
           <MobileBottomNavigation />
           <MobileAddTaskButton />

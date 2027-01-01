@@ -38,7 +38,12 @@ export function initializeThemePreference(): void {
   }
 
   const bootstrappedPreference = document.documentElement.dataset.theme;
-  const storedPreference = window.localStorage.getItem(THEME_STORAGE_KEY);
+  let storedPreference: string | null = null;
+  try {
+    storedPreference = window.localStorage.getItem(THEME_STORAGE_KEY);
+  } catch {
+    storedPreference = null;
+  }
   themePreference = isThemePreference(bootstrappedPreference)
     ? bootstrappedPreference
     : isThemePreference(storedPreference)
@@ -78,7 +83,11 @@ export function setThemePreference(preference: ThemePreference): void {
     throw new Error("Theme preferences can only be changed in the browser.");
   }
 
-  window.localStorage.setItem(THEME_STORAGE_KEY, preference);
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, preference);
+  } catch {
+    // Keep the selected theme active for this session when storage is unavailable.
+  }
   themePreference = preference;
   initialized = true;
   applyThemePreference(

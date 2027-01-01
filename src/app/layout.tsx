@@ -8,7 +8,12 @@ import "./globals.css";
 
 const themeBootstrapScript = `(() => {
   const key = ${JSON.stringify(THEME_STORAGE_KEY)};
-  const saved = window.localStorage.getItem(key);
+  let saved = null;
+  try {
+    saved = window.localStorage.getItem(key);
+  } catch {
+    saved = null;
+  }
   const preference =
     saved === "light" || saved === "dark" || saved === "system"
       ? saved
