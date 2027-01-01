@@ -1,11 +1,13 @@
 "use client";
 
 import {
+  CheckIcon,
   ExclamationCircleIcon,
   FlagIcon,
 } from "@heroicons/react/16/solid";
 import { formatDue } from "@/lib/dates";
 import { sampleCourses } from "@/lib/sample-data";
+import { setTaskDone } from "@/lib/task-store";
 import { subtaskProgress } from "@/lib/tasks";
 import type { Task } from "@/types";
 import { cn } from "@/lib/utils";
@@ -17,8 +19,14 @@ type TaskRowProps = {
 };
 
 export function TaskRow({ task, now }: TaskRowProps) {
-  const { selectedTaskId, openTask } = useTaskDetails();
+  const {
+    selectedTaskId,
+    openTask,
+    focusTaskRow,
+    announceTaskChange,
+  } = useTaskDetails();
   const isSelected = selectedTaskId === task.id;
+  const isDone = task.completedAt !== null;
   const course = sampleCourses.find(
     (sampleCourse) => sampleCourse.id === task.courseId,
   );
@@ -29,6 +37,17 @@ export function TaskRow({ task, now }: TaskRowProps) {
     task.completedAt === null && Date.parse(task.due) < now.getTime();
   const dueLabel = formatDue(task.due, now);
 
+  const handleCompletionToggle = () => {
+    const done = !isDone;
+
+    if (!setTaskDone(task.id, done)) {
+      return;
+    }
+
+    announceTaskChange(done);
+    window.requestAnimationFrame(() => focusTaskRow(task.id));
+  };
+
   return (
     <li
       className={cn(
@@ -38,13 +57,25 @@ export function TaskRow({ task, now }: TaskRowProps) {
     >
       <button
         type="button"
-        aria-label={`Mark "${task.title}" as done`}
+        role="checkbox"
+        aria-checked={isDone}
+        aria-label={
+          isDone ? `Reopen "${task.title}"` : `Mark "${task.title}" as done`
+        }
+        onClick={handleCompletionToggle}
         className="flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         <span
           aria-hidden="true"
-          className="size-5 rounded-full border-2 border-border-strong"
-        />
+          className={cn(
+            "flex size-5 items-center justify-center rounded-full border-2",
+            isDone
+              ? "border-primary bg-primary text-primary-foreground"
+              : "border-border-strong",
+          )}
+        >
+          {isDone ? <CheckIcon className="size-3" /> : null}
+        </span>
       </button>
 
       <button
@@ -56,11 +87,19 @@ export function TaskRow({ task, now }: TaskRowProps) {
             ? "task-details-panel task-details-dialog"
             : undefined
         }
+        data-task-row-trigger={task.id}
         onClick={(event) => openTask(task.id, event.currentTarget)}
         className="flex min-w-0 flex-1 items-start gap-3 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 break-words font-medium text-foreground">
+          <p
+            className={cn(
+              "line-clamp-2 break-words font-medium",
+              isDone
+                ? "text-muted-foreground line-through"
+                : "text-foreground",
+            )}
+          >
             {task.title}
           </p>
 
