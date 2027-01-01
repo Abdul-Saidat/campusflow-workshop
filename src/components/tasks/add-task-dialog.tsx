@@ -43,7 +43,7 @@ const FIELD_ORDER: TaskField[] = [
 ];
 
 const inputClassName =
-  "min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "min-h-11 w-full rounded-md border border-border-strong bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 function parsePriority(value: string): TaskDraft["priority"] {
   if (value === "low" || value === "medium" || value === "high") {

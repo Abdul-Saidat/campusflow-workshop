@@ -2,79 +2,70 @@
   <img src="public/assets/logos/campusflow-logo.svg" alt="CampusFlow" height="48">
 </p>
 
-# CampusFlow workshop (student starter)
+# CampusFlow
 
-CampusFlow is a calm task and schedule companion for university students. This repository is the **starting point for a hands-on, AI-assisted software development workshop**. You'll build your own version of CampusFlow with an AI coding tool, step by step, and deploy it.
+CampusFlow is a coursework planner for university students. It brings tasks,
+deadlines, courses, and class times into one place, with a Today-first view
+for planning what to work on next.
 
-> This repo deliberately does **not** contain the finished app. It contains everything you need to build it well: project context for the AI, vetted Claude Code skills, design research, licensed assets, UI component resources and the workshop prompts.
+**Live app:** [https://campusflow-workshop-puce.vercel.app/]
 
-## Quick start
+## Features
 
-Requirements: Node.js ≥ 20.9, npm, Git and [Claude Code](https://claude.com/claude-code).
+- **Today dashboard:** See overdue and upcoming work, today's progress, and
+  the next scheduled class.
+- **Tasks:** Create, edit, delete, and complete tasks. Add a course, due date
+  and time, priority, notes, and subtasks.
+- **Task list:** Browse tasks grouped by Overdue, Today, Next 7 days, Later,
+  and Completed. Filter by course, status, and priority; sort by due date or
+  priority.
+- **Schedule:** View the sample Monday-to-Friday class timetable, navigate
+  weeks, show the weekend, and see task deadlines and the current time. On
+  smaller screens, use the seven-day picker and selected-day agenda.
+- **Courses:** Review each course's weekly class times, next class, and open
+  tasks, plus tasks that have no course.
+- **Appearance and navigation:** Choose System, Light, or Dark appearance.
+  Navigation adapts for mobile and includes a collapsible desktop sidebar.
+
+The app starts with sample courses, classes, and tasks. Tasks and appearance
+preferences are stored in this browser; there is no backend or account system.
+
+## Warm Focus design
+
+Warm Focus pairs soft paper-like surfaces with ink-colored text and a restrained
+amber accent. Course colors help distinguish classes, while the Today-first
+layout keeps the next action easy to find. Light and dark themes are available.
+
+## Tech stack
+
+- Next.js 16 App Router and React 19
+- TypeScript
+- Tailwind CSS 4
+- Motion for interface transitions
+- Heroicons
+- `clsx` and `tailwind-merge` for class utilities
+
+## Run locally
+
+Requires Node.js 20.9 or later and npm. From the project directory:
 
 ```bash
-git clone https://github.com/WisdomOfogba/campusflow-workshop.git
-cd campusflow-workshop
 npm install
-npm run dev        # http://localhost:3000
+npm run dev
 ```
 
-Then open the folder in your AI coding tool and start with step 1.1 in [`prompts/BUILD_PROMPTS.md`](prompts/BUILD_PROMPTS.md).
+Open http://localhost:3000.
 
-## Scripts
-
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Start the dev server (Turbopack) |
-| `npm run build` | Production build |
-| `npm run start` | Serve the production build |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | Generate Next.js route types and run `tsc` |
-| `npm run check` | Lint and typecheck |
-
-## What's inside
-
-```
-AI_CONTEXT.md          Project context Claude reads first (loaded via CLAUDE.md)
-AGENTS.md              Next.js-maintained agent notes (version-specific docs pointer)
-.claude/
-  settings.json        Project permissions (allows the quality scripts, denies .env reads and the shadcn CLI)
-  skills/              14 skills: 10 vetted third-party + 4 CampusFlow-specific
-prompts/               BUILD_PROMPTS.md (step-by-step build, start here) + engineering sequence 00–07 (advanced)
-docs/
-  PROJECT_BRIEF.md     What we're building and for whom
-  DESIGN_GUIDELINES.md Design direction and research (provisional until prompt 02)
-  TECH_STACK.md        Versions and the reason for each dependency
-  UI_RESOURCES.md      Aceternity components, Heroicons, licences
-  SKILLS_INVENTORY.md  Every skill: source, licence, security review
-  ASSET_MANIFEST.md    Every production asset: source, licence, verification
-  SHARED_RESOURCES.md  What is shared with the reference repository
-  PRACTICAL.md         The assignment, the build hour stage by stage, facilitator notes
-public/
-  assets/              Production assets (logos, images; icons come from Heroicons)
-  inspirations/        Design references, study only and never shipped (references.md)
-src/
-  app/                 Starter page, layout, provisional theme tokens
-  components/ui/       Adapted Aceternity primitives (bento-grid, animated-modal)
-  hooks/ lib/ types/ styles/
+```bash
+npm run check
+npm run build
+npm run start
 ```
 
-## How the workshop works
+## About this version
 
-The session lasts two hours:
-
-1. **Teach and demo (60 min).** Vibe coding, AI tools, prompt engineering, context and project instructions (including skills), the AI-assisted workflow, reviewing generated code, debugging AI failures, and testing and verification.
-2. **You build (60 min).** Follow [`prompts/BUILD_PROMPTS.md`](prompts/BUILD_PROMPTS.md): about 35 small steps that build CampusFlow from this starter. Edit each prompt before you run it to make the app your own. After every step, read the diff, check the browser and run `npm run check`, then commit or undo.
-
-You won't finish in the hour. Carry on afterwards, then **deploy your app** (for example on Vercel) and **submit the live link** at https://forms.gle/PUsriiMsXVvCKVL88. Details: [`docs/PRACTICAL.md`](docs/PRACTICAL.md).
-
-To see what the prompts can produce, look at the instructor's reference app: https://github.com/WisdomOfogba/campusflow-reference. You don't have to match it. What doesn't change are the engineering rules: the stack, accessibility (WCAG 2.2 AA), Heroicons, no backend or login, licensed assets only, no unexplained dependencies, and passing `npm run check` and `npm run build`.
-
-## Rules of the road
-
-- No backend, no authentication, no shadcn/ui, Heroicons only. See `AI_CONTEXT.md`.
-- Inspiration references are for study. Never ship them.
-- Don't commit secrets.
+Built from the CampusFlow workshop starter with an AI coding assistant. This
+README describes the features implemented in this version of the app.
 
 ## Licences and credits
 

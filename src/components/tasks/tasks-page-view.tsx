@@ -129,7 +129,7 @@ export function TasksPageView() {
               id={courseId}
               value={courseFilter}
               onChange={(event) => setCourseFilter(event.currentTarget.value)}
-              className="min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="min-h-11 w-full rounded-md border border-border-strong bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <option value="all">All courses</option>
               {sampleCourses.map((course) => (
@@ -151,7 +151,7 @@ export function TasksPageView() {
               onChange={(event) =>
                 setStatusFilter(event.currentTarget.value as StatusFilter)
               }
-              className="min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="min-h-11 w-full rounded-md border border-border-strong bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <option value="open">Open</option>
               <option value="completed">Completed</option>
@@ -171,7 +171,7 @@ export function TasksPageView() {
                   event.currentTarget.value as PriorityFilter,
                 )
               }
-              className="min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="min-h-11 w-full rounded-md border border-border-strong bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <option value="any">Any priority</option>
               <option value="high">High</option>
@@ -190,7 +190,7 @@ export function TasksPageView() {
               onChange={(event) =>
                 setSortOrder(event.currentTarget.value as SortOrder)
               }
-              className="min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="min-h-11 w-full rounded-md border border-border-strong bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <option value="due-soonest">Due soonest</option>
               <option value="due-latest">Due latest</option>
