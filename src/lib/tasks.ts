@@ -15,7 +15,11 @@ function sortByDueDate(tasks: Task[]): Task[] {
   );
 }
 
-export function groupTasks(tasks: Task[], now: Date): TaskGroups {
+export function groupTasks(
+  tasks: Task[],
+  now: Date,
+  keptInPlaceTaskIds: ReadonlySet<string> = new Set(),
+): TaskGroups {
   const groups: TaskGroups = {
     overdue: [],
     today: [],
@@ -33,7 +37,9 @@ export function groupTasks(tasks: Task[], now: Date): TaskGroups {
       if (isSameDay(new Date(task.completedAt), now)) {
         groups.completedToday.push(task);
       }
-      continue;
+      if (!keptInPlaceTaskIds.has(task.id)) {
+        continue;
+      }
     }
 
     if (due.getTime() < now.getTime()) {

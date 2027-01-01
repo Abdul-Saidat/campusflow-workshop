@@ -16,9 +16,14 @@ import { useTaskDetails } from "@/components/task-details/task-details-provider"
 type TaskRowProps = {
   task: Task;
   now: Date;
+  animateCompletion?: boolean;
 };
 
-export function TaskRow({ task, now }: TaskRowProps) {
+export function TaskRow({
+  task,
+  now,
+  animateCompletion = false,
+}: TaskRowProps) {
   const {
     selectedTaskId,
     openTask,
@@ -51,8 +56,9 @@ export function TaskRow({ task, now }: TaskRowProps) {
   return (
     <li
       className={cn(
-        "flex items-start gap-3 border-l-2 border-transparent px-4 py-3",
+        "flex items-start gap-3 border-l-2 border-transparent px-4 py-3 transition-[background-color] duration-150 ease-out motion-reduce:transition-none",
         isSelected && "border-l-primary bg-surface-muted",
+        isDone && "delay-200 bg-surface-muted motion-reduce:delay-0",
       )}
     >
       <button
@@ -63,18 +69,26 @@ export function TaskRow({ task, now }: TaskRowProps) {
           isDone ? `Reopen "${task.title}"` : `Mark "${task.title}" as done`
         }
         onClick={handleCompletionToggle}
-        className="flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="flex size-11 shrink-0 items-center justify-center rounded-full transition-transform duration-100 ease-out active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transform-none motion-reduce:transition-none"
       >
         <span
           aria-hidden="true"
+          data-animate={isDone && animateCompletion ? "true" : undefined}
           className={cn(
-            "flex size-5 items-center justify-center rounded-full border-2",
+            "task-checkbox-indicator flex size-5 items-center justify-center rounded-full border-2",
             isDone
               ? "border-primary bg-primary text-primary-foreground"
               : "border-border-strong",
           )}
         >
-          {isDone ? <CheckIcon className="size-3" /> : null}
+          <CheckIcon
+            className={cn(
+              "size-3 transition-[clip-path] duration-150 ease-out motion-reduce:transition-none",
+              isDone
+                ? "[clip-path:inset(0_0_0_0)]"
+                : "[clip-path:inset(0_100%_0_0)]",
+            )}
+          />
         </span>
       </button>
 
@@ -94,13 +108,23 @@ export function TaskRow({ task, now }: TaskRowProps) {
         <div className="min-w-0 flex-1">
           <p
             className={cn(
-              "line-clamp-2 break-words font-medium",
+              "relative font-medium transition-colors duration-150 ease-out motion-reduce:transition-none",
               isDone
-                ? "text-muted-foreground line-through"
+                ? "delay-200 text-muted-foreground motion-reduce:delay-0"
                 : "text-foreground",
             )}
           >
-            {task.title}
+            <span className="line-clamp-2 break-words">{task.title}</span>
+            <span
+              aria-hidden="true"
+              className={cn(
+                "pointer-events-none absolute inset-0 line-clamp-2 break-words text-transparent decoration-muted-foreground decoration-1 line-through transition-[clip-path] duration-200 ease-out [clip-path:inset(0_100%_0_0)] motion-reduce:transition-none",
+                isDone &&
+                  "[clip-path:inset(0_0_0_0)] delay-200 motion-reduce:delay-0",
+              )}
+            >
+              {task.title}
+            </span>
           </p>
 
           <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">

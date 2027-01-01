@@ -1,5 +1,6 @@
 "use client";
 
+import { useLayoutEffect } from "react";
 import { ExclamationCircleIcon } from "@heroicons/react/24/outline";
 import { NextClassCard } from "@/components/dashboard/next-class-card";
 import { TaskGroup } from "@/components/tasks/task-group";
@@ -8,7 +9,10 @@ import { groupTasks, groupTasksByDay } from "@/lib/tasks";
 import { useTasks } from "@/hooks/use-tasks";
 import { useTaskDetails } from "@/components/task-details/task-details-provider";
 import { sampleCourses } from "@/lib/sample-data";
-import { setTaskDone } from "@/lib/task-store";
+import {
+  setTaskDone,
+  setTodayTaskPageActive,
+} from "@/lib/task-store";
 import type { Task } from "@/types";
 import { cn } from "@/lib/utils";
 
@@ -111,19 +115,26 @@ export function TodayDashboard() {
   const snapshot = useTasks();
   const { selectedTaskId } = useTaskDetails();
 
+  useLayoutEffect(() => {
+    setTodayTaskPageActive(true);
+    return () => setTodayTaskPageActive(false);
+  }, []);
+
   if (snapshot.status === "loading") {
     return <DashboardSkeleton />;
   }
 
   const taskDetailsOpen = selectedTaskId !== null;
   const { tasks, now } = snapshot;
+  const keptInPlaceTaskIds = new Set(snapshot.keptInPlaceTaskIds);
   const groups = groupTasks(tasks, now);
+  const visibleGroups = groupTasks(tasks, now, keptInPlaceTaskIds);
   const progressDone = groups.completedToday.length;
   const progressTotal =
     groups.overdue.length + groups.today.length + progressDone;
   const startTask =
     groups.overdue[0] ?? groups.today[0] ?? groups.thisWeek[0];
-  const weekGroups = groupTasksByDay(groups.thisWeek);
+  const weekGroups = groupTasksByDay(visibleGroups.thisWeek);
   const greeting =
     now.getHours() < 12
       ? "Good morning"
@@ -168,16 +179,18 @@ export function TodayDashboard() {
         <div className="space-y-8">
           <TaskGroup
             title="Overdue"
-            tasks={groups.overdue}
+            tasks={visibleGroups.overdue}
             now={now}
             icon={ExclamationCircleIcon}
             tone="danger"
+            animateCompletionTaskIds={keptInPlaceTaskIds}
           />
           <TaskGroup
             title="Due today"
-            tasks={groups.today}
+            tasks={visibleGroups.today}
             now={now}
             emptyText="Nothing else due today."
+            animateCompletionTaskIds={keptInPlaceTaskIds}
           />
         </div>
         <NextClassCard now={now} />
@@ -198,6 +211,7 @@ export function TodayDashboard() {
                     tasks={dayTasks}
                     now={now}
                     headingLevel="h3"
+                    animateCompletionTaskIds={keptInPlaceTaskIds}
                   />
                 ))}
               </div>
@@ -207,6 +221,7 @@ export function TodayDashboard() {
             title="Completed today"
             tasks={groups.completedToday}
             now={now}
+            count={groups.completedToday.length}
             collapsible
           />
         </div>

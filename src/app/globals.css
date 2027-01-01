@@ -159,6 +159,28 @@ h2 {
   background-color: color-mix(in srgb, var(--course) 12%, var(--cf-surface));
 }
 
+@keyframes task-checkbox-pop {
+  0% {
+    transform: scale(1);
+  }
+
+  35% {
+    transform: scale(0.88);
+  }
+
+  70% {
+    transform: scale(1.12);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.task-checkbox-indicator[data-animate="true"] {
+  animation: task-checkbox-pop 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 :focus-visible {
   outline: 2px solid var(--cf-focus);
   outline-offset: 2px;
@@ -170,6 +192,10 @@ h2 {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .task-checkbox-indicator[data-animate="true"] {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {
