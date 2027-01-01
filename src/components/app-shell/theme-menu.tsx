@@ -20,7 +20,13 @@ const themeOptions: {
   { value: "dark", label: "Dark", icon: MoonIcon },
 ];
 
-export function ThemeMenu({ placement }: { placement: "sidebar" | "topbar" }) {
+export function ThemeMenu({
+  placement,
+  sidebarExpanded = true,
+}: {
+  placement: "sidebar" | "topbar";
+  sidebarExpanded?: boolean;
+}) {
   const { preference, setPreference } = useThemePreference();
   const [open, setOpen] = useState(false);
   const menuId = useId();
@@ -78,12 +84,22 @@ export function ThemeMenu({ placement }: { placement: "sidebar" | "topbar" }) {
         onClick={() => setOpen((current) => !current)}
         className={cn(
           "flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-          placement === "sidebar" && "lg:w-full lg:justify-start lg:px-3",
+          placement === "sidebar" &&
+            (sidebarExpanded
+              ? "lg:w-full lg:justify-start lg:px-3"
+              : "lg:w-11 lg:justify-center lg:px-0"),
         )}
       >
         <CurrentIcon aria-hidden="true" className="size-6 shrink-0" />
         {placement === "sidebar" ? (
-          <span className="sr-only lg:not-sr-only lg:ml-3">Theme</span>
+          <span
+            className={cn(
+              "sr-only",
+              sidebarExpanded && "lg:not-sr-only lg:ml-3",
+            )}
+          >
+            Theme
+          </span>
         ) : null}
       </button>
 

@@ -1,10 +1,17 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { XMarkIcon } from "@heroicons/react/20/solid";
 import { useTaskDetails } from "@/components/task-details/task-details-provider";
+import { useTasks } from "@/hooks/use-tasks";
 import { sampleCourses } from "@/lib/sample-data";
-import { addTask } from "@/lib/task-store";
+import { addTask, updateTask } from "@/lib/task-store";
 import type { Task } from "@/types";
 import { cn } from "@/lib/utils";
 
@@ -83,12 +90,25 @@ function validateDraft(draft: TaskDraft): TaskErrors {
   return errors;
 }
 
+function formatLocalDateTime(value: string): string {
+  const date = new Date(value);
+  date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+  return date.toISOString().slice(0, 16);
+}
+
 export function AddTaskDialog() {
   const {
     isAddTaskOpen,
+    editingTaskId,
+    initialCourseId,
     closeAddTask,
     openCreatedTask,
   } = useTaskDetails();
+  const snapshot = useTasks();
+  const editingTask =
+    snapshot.status === "ready" && editingTaskId
+      ? snapshot.tasks.find((task) => task.id === editingTaskId) ?? null
+      : null;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
   const courseRef = useRef<HTMLSelectElement>(null);
@@ -103,7 +123,7 @@ export function AddTaskDialog() {
   const [draft, setDraft] = useState<TaskDraft>(EMPTY_DRAFT);
   const [errors, setErrors] = useState<TaskErrors>({});
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
 
     if (!dialog) {
@@ -111,13 +131,23 @@ export function AddTaskDialog() {
     }
 
     if (isAddTaskOpen && !dialog.open) {
-      setDraft(EMPTY_DRAFT);
+      setDraft(
+        editingTask
+          ? {
+              title: editingTask.title,
+              courseId: editingTask.courseId ?? "",
+              due: formatLocalDateTime(editingTask.due),
+              priority: editingTask.priority,
+              notes: editingTask.notes,
+            }
+          : { ...EMPTY_DRAFT, courseId: initialCourseId ?? "" },
+      );
       setErrors({});
       dialog.showModal();
     } else if (!isAddTaskOpen && dialog.open) {
       dialog.close();
     }
-  }, [isAddTaskOpen]);
+  }, [editingTask, initialCourseId, isAddTaskOpen]);
 
   const updateField = <Field extends TaskField>(
     field: Field,
@@ -147,16 +177,24 @@ export function AddTaskDialog() {
       return;
     }
 
-    const task = addTask({
+    const input = {
       title: draft.title.trim(),
       courseId: draft.courseId || null,
       due: new Date(draft.due).toISOString(),
       priority: draft.priority || "medium",
       notes: draft.notes.trim(),
-    });
+    };
 
     setDraft(EMPTY_DRAFT);
     setErrors({});
+
+    if (editingTask) {
+      updateTask(editingTask.id, input);
+      closeAddTask();
+      return;
+    }
+
+    const task = addTask(input);
     openCreatedTask(task.id);
   };
 
@@ -191,10 +229,12 @@ export function AddTaskDialog() {
               id={`${titleId}-heading`}
               className="font-display text-balance text-2xl font-semibold"
             >
-              Add task
+              {editingTask ? "Edit task" : "Add task"}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Add a task to your coursework list.
+              {editingTask
+                ? "Make a quick update to your coursework list."
+                : "Add a task to your coursework list."}
             </p>
           </div>
           <button
@@ -379,7 +419,7 @@ export function AddTaskDialog() {
               type="submit"
               className="min-h-11 rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
-              Add task
+              {editingTask ? "Save changes" : "Add task"}
             </button>
           </footer>
         </form>

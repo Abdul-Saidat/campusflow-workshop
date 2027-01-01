@@ -16,6 +16,7 @@ type TaskGroupProps = {
   tone?: "default" | "danger";
   emptyText?: string;
   collapsible?: boolean;
+  defaultExpanded?: boolean;
 };
 
 export function TaskGroup({
@@ -29,6 +30,7 @@ export function TaskGroup({
   tone = "default",
   emptyText,
   collapsible = false,
+  defaultExpanded,
 }: TaskGroupProps) {
   const headingId = useId();
   const contentId = useId();
@@ -36,7 +38,9 @@ export function TaskGroup({
   const isEmpty = tasks.length === 0;
   const taskCount =
     count ?? tasks.filter((task) => task.completedAt === null).length;
-  const [expanded, setExpanded] = useState(!collapsible);
+  const [expanded, setExpanded] = useState(
+    defaultExpanded ?? !collapsible,
+  );
 
   if (isEmpty && !emptyText) {
     return null;

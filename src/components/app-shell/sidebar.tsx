@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ComponentType, SVGProps } from "react";
+import { useEffect, useState, type ComponentType, type SVGProps } from "react";
 import {
   AcademicCapIcon,
   CalendarDaysIcon,
@@ -18,7 +18,11 @@ import {
   Cog6ToothIcon as Cog6ToothSolidIcon,
   HomeIcon as HomeSolidIcon,
 } from "@heroicons/react/24/solid";
-import { PlusIcon } from "@heroicons/react/20/solid";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  PlusIcon,
+} from "@heroicons/react/20/solid";
 import { ThemeMenu } from "@/components/app-shell/theme-menu";
 import { useTaskDetails } from "@/components/task-details/task-details-provider";
 import { cn } from "@/lib/utils";
@@ -70,30 +74,86 @@ function SidebarLink({
   icon: Icon,
   activeIcon: ActiveIcon,
   active,
+  expanded,
 }: {
   href: string;
   label: string;
   icon: NavigationIcon;
   activeIcon: NavigationIcon;
   active: boolean;
+  expanded: boolean;
 }) {
   const CurrentIcon = active ? ActiveIcon : Icon;
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [isTooltipDismissed, setIsTooltipDismissed] = useState(false);
+  const isTooltipVisible =
+    (isHovered || isFocused) && !isTooltipDismissed;
+
+  useEffect(() => {
+    if (!isTooltipVisible) {
+      return;
+    }
+
+    const dismissTooltip = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setIsTooltipDismissed(true);
+      }
+    };
+
+    window.addEventListener("keydown", dismissTooltip);
+    return () => window.removeEventListener("keydown", dismissTooltip);
+  }, [isTooltipVisible]);
 
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
       aria-label={label}
+      onMouseEnter={() => {
+        setIsHovered(true);
+        setIsTooltipDismissed(false);
+      }}
+      onMouseLeave={() => {
+        setIsHovered(false);
+        if (!isFocused) {
+          setIsTooltipDismissed(false);
+        }
+      }}
+      onFocus={() => {
+        setIsFocused(true);
+        setIsTooltipDismissed(false);
+      }}
+      onBlur={() => {
+        setIsFocused(false);
+        if (!isHovered) {
+          setIsTooltipDismissed(false);
+        }
+      }}
       className={cn(
-        "flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+        "group/sidebar-link relative flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
         active
           ? "bg-surface-muted text-foreground"
           : "text-muted-foreground hover:bg-surface-muted hover:text-foreground",
-        "justify-center lg:justify-start",
+        "justify-center",
+        expanded && "lg:justify-start",
       )}
     >
       <CurrentIcon aria-hidden="true" className="size-6 shrink-0" />
-      <span className="sr-only lg:not-sr-only">{label}</span>
+      <span className={cn("sr-only", expanded && "lg:not-sr-only")}>
+        {label}
+      </span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute left-full top-1/2 z-50 ml-2 -translate-y-1/2 whitespace-nowrap rounded-md border border-border bg-surface px-3 py-2 text-sm font-medium text-foreground shadow-overlay transition-opacity duration-150",
+          isTooltipVisible ? "visible opacity-100" : "invisible opacity-0",
+          "lg:group-data-[collapsed=false]/sidebar:hidden",
+        )}
+      >
+        {label}
+      </span>
     </Link>
   );
 }
@@ -101,13 +161,24 @@ function SidebarLink({
 export function Sidebar() {
   const pathname = usePathname();
   const { openAddTask } = useTaskDetails();
+  const [isExpanded, setIsExpanded] = useState(true);
+  const CollapseIcon = isExpanded ? ChevronLeftIcon : ChevronRightIcon;
 
   return (
     <aside
       aria-label="Sidebar"
-      className="sticky top-0 hidden h-screen shrink-0 border-r border-border bg-surface md:flex md:w-16 md:flex-col md:px-2 md:py-5 lg:w-60 lg:px-4"
+      data-collapsed={!isExpanded}
+      className={cn(
+        "group/sidebar sticky top-0 hidden h-screen shrink-0 border-r border-border bg-surface transition-[width] duration-200 motion-reduce:transition-none md:flex md:w-16 md:flex-col md:px-2 md:py-5",
+        isExpanded ? "lg:w-60 lg:px-4" : "lg:w-16 lg:px-2",
+      )}
     >
-      <div className="flex items-center justify-center gap-3 px-1 lg:justify-start">
+      <div
+        className={cn(
+          "flex items-center justify-center gap-3 px-1",
+          isExpanded && "lg:justify-start",
+        )}
+      >
         <Image
           src="/assets/logos/campusflow-mark.svg"
           alt=""
@@ -122,18 +193,38 @@ export function Sidebar() {
           height={32}
           className="hidden size-8 shrink-0 dark:block"
         />
-        <span className="sr-only font-display text-lg font-semibold text-foreground lg:not-sr-only">
+        <span
+          className={cn(
+            "sr-only font-display text-lg font-semibold text-foreground",
+            isExpanded && "lg:not-sr-only",
+          )}
+        >
           CampusFlow
         </span>
       </div>
 
       <button
         type="button"
+        aria-expanded={isExpanded}
+        aria-label={isExpanded ? "Collapse sidebar" : "Expand sidebar"}
+        onClick={() => setIsExpanded((current) => !current)}
+        className={cn(
+          "mt-4 hidden size-11 items-center justify-center self-center rounded-md text-muted-foreground hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:flex",
+          isExpanded && "lg:self-end",
+        )}
+      >
+        <CollapseIcon aria-hidden="true" className="size-5" />
+      </button>
+
+      <button
+        type="button"
         onClick={(event) => openAddTask(event.currentTarget)}
-        className="mt-8 flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:w-full"
+        className="mt-8 flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:mt-4 lg:w-full"
       >
         <PlusIcon aria-hidden="true" className="size-5 shrink-0" />
-        <span className="sr-only lg:not-sr-only">Add task</span>
+        <span className={cn("sr-only", isExpanded && "lg:not-sr-only")}>
+          Add task
+        </span>
       </button>
 
       <nav aria-label="Main navigation" className="mt-8">
@@ -143,6 +234,7 @@ export function Sidebar() {
               <SidebarLink
                 {...item}
                 active={pathname === item.href}
+                expanded={isExpanded}
               />
             </li>
           ))}
@@ -152,12 +244,13 @@ export function Sidebar() {
       <nav aria-label="Settings" className="mt-auto">
         <ul className="flex flex-col gap-1">
           <li>
-            <ThemeMenu placement="sidebar" />
+            <ThemeMenu placement="sidebar" sidebarExpanded={isExpanded} />
           </li>
           <li>
             <SidebarLink
               {...settingsLink}
               active={pathname === settingsLink.href}
+              expanded={isExpanded}
             />
           </li>
         </ul>
