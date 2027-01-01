@@ -291,7 +291,7 @@ export function TaskDetailsPanel() {
         dialog.close();
       }
     };
-  }, [isSelected, selectedTaskId, task]);
+  }, [isSelected, selectedTaskId]);
 
   return (
     <>
