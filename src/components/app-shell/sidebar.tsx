@@ -19,6 +19,7 @@ import {
   HomeIcon as HomeSolidIcon,
 } from "@heroicons/react/24/solid";
 import { PlusIcon } from "@heroicons/react/20/solid";
+import { ThemeMenu } from "@/components/app-shell/theme-menu";
 import { cn } from "@/lib/utils";
 
 const settingsLink = {
@@ -110,8 +111,14 @@ export function Sidebar() {
           alt=""
           width={32}
           height={32}
-          priority
-          className="size-8 shrink-0"
+          className="size-8 shrink-0 dark:hidden"
+        />
+        <Image
+          src="/assets/logos/campusflow-mark-dark.svg"
+          alt=""
+          width={32}
+          height={32}
+          className="hidden size-8 shrink-0 dark:block"
         />
         <span className="sr-only font-display text-lg font-semibold text-foreground lg:not-sr-only">
           CampusFlow
@@ -140,10 +147,17 @@ export function Sidebar() {
       </nav>
 
       <nav aria-label="Settings" className="mt-auto">
-        <SidebarLink
-          {...settingsLink}
-          active={pathname === settingsLink.href}
-        />
+        <ul className="flex flex-col gap-1">
+          <li>
+            <ThemeMenu placement="sidebar" />
+          </li>
+          <li>
+            <SidebarLink
+              {...settingsLink}
+              active={pathname === settingsLink.href}
+            />
+          </li>
+        </ul>
       </nav>
     </aside>
   );
@@ -164,18 +178,27 @@ export function MobileTopBar() {
           alt=""
           width={32}
           height={32}
-          priority
-          className="size-8"
+          className="size-8 dark:hidden"
+        />
+        <Image
+          src="/assets/logos/campusflow-mark-dark.svg"
+          alt=""
+          width={32}
+          height={32}
+          className="hidden size-8 dark:block"
         />
       </Link>
-      <Link
-        href={settingsLink.href}
-        aria-label={settingsLink.label}
-        aria-current={pathname === settingsLink.href ? "page" : undefined}
-        className="flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-      >
-        <SettingsIcon aria-hidden="true" className="size-6" />
-      </Link>
+      <div className="flex items-center gap-1">
+        <ThemeMenu placement="topbar" />
+        <Link
+          href={settingsLink.href}
+          aria-label={settingsLink.label}
+          aria-current={pathname === settingsLink.href ? "page" : undefined}
+          className="flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          <SettingsIcon aria-hidden="true" className="size-6" />
+        </Link>
+      </div>
     </header>
   );
 }
